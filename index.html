@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Fullbody трекер</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 64px;
+    }
+
+    header {
+      padding: 12px 16px;
+      background: #111827;
+      color: #f9fafb;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    main {
+      flex: 1;
+      padding: 12px;
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .screen-title {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .section-subtitle {
+      font-size: 13px;
+      font-weight: 500;
+      margin: 8px 0 4px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      margin-bottom: 12px;
+    }
+
+    .exercise-card {
+      margin-bottom: 12px;
+    }
+
+    .exercise-header {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+
+    .exercise-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .exercise-last {
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .sets-container {
+      margin-top: 4px;
+    }
+
+    .set-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .set-index {
+      font-size: 12px;
+      color: #6b7280;
+      min-width: 16px;
+      text-align: right;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+      color: #4b5563;
+    }
+
+    .field input {
+      margin-top: 2px;
+    }
+
+    .input-number {
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      background: #f9fafb;
+      font-size: 14px;
+      width: 76px;
+    }
+
+    .rir-field {
+      width: 64px;
+    }
+
+    .btn-icon {
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      line-height: 1;
+      padding: 0 4px 4px;
+      color: #9ca3af;
+    }
+
+    .btn-icon:active {
+      transform: scale(0.96);
+    }
+
+    .exercise-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .exercise-footer .btn-secondary {
+      width: auto;
+      font-size: 13px;
+      padding: 6px 10px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      display: flex;
+      border-top: 1px solid #e5e7eb;
+      background: #ffffff;
+      z-index: 10;
+    }
+
+    .bottom-nav button {
+      flex: 1;
+      padding: 10px 4px;
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      color: #6b7280;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .bottom-nav button.active {
+      color: #111827;
+      font-weight: 600;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.08s ease;
+    }
+
+    .btn-primary {
+      background: #111827;
+      color: #f9fafb;
+      width: 100%;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: #111827;
+      border: 1px solid #d1d5db;
+      width: 100%;
+    }
+
+    .btn-secondary:active {
+      transform: translateY(1px);
+      background: #f3f4f6;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-row .btn-secondary {
+      width: 50%;
+    }
+
+    .danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+      margin-top: 8px;
+    }
+
+    .danger:active {
+      background: #fef2f2;
+    }
+
+    .segmented {
+      display: inline-flex;
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      overflow: hidden;
+    }
+
+    .segmented label {
+      font-size: 13px;
+      padding: 6px 10px;
+      cursor: pointer;
+      color: #4b5563;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .segmented input {
+      display: none;
+    }
+
+    .segmented label.active {
+      background: #111827;
+      color: #f9fafb;
+    }
+
+    .cardio-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .cardio-row .input-number {
+      width: 100%;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 13px;
+    }
+
+    .muted.small {
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .textarea {
+      width: 100%;
+      margin-top: 4px;
+      border-radius: 10px;
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      font-size: 13px;
+      resize: vertical;
+      min-height: 60px;
+      background: #f9fafb;
+    }
+
+    .textarea-label {
+      display: block;
+      font-size: 12px;
+      color: #4b5563;
+      margin-bottom: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .checkbox-row input {
+      width: 16px;
+      height: 16px;
+    }
+
+    .history-card {
+      margin-bottom: 10px;
+    }
+
+    .history-header {
+      margin-bottom: 6px;
+    }
+
+    .history-title {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .history-meta {
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    .history-body {
+      border-top: 1px solid #e5e7eb;
+      margin-top: 6px;
+      padding-top: 4px;
+    }
+
+    .history-exercise {
+      margin-bottom: 4px;
+    }
+
+    .history-ex-name {
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .history-ex-sets {
+      font-size: 12px;
+      color: #4b5563;
+    }
+
+    .actions-card {
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #f9fafb;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    .hide-rir .rir-field {
+      display: none;
+    }
+
+    .hide-cardio #cardioBlock {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <header>
+      <h1>Fullbody трекер</h1>
+    </header>
+
+    <main>
+      <!-- Сегодня -->
+      <section id="todayScreen" class="screen active">
+        <div class="card">
+          <div class="section-title">Тип тренировки</div>
+          <div class="segmented" id="workoutTypeSegmented">
+            <label data-type="A">
+              <input type="radio" name="workoutType" value="A" checked />
+              A
+            </label>
+            <label data-type="B">
+              <input type="radio" name="workoutType" value="B" />
+              B
+            </label>
+            <label data-type="C">
+              <input type="radio" name="workoutType" value="C" />
+              C
+            </label>
+          </div>
+
+          <div id="cardioBlock">
+            <div class="section-subtitle">Кардио (минуты)</div>
+            <div class="cardio-row">
+              <label class="field" style="flex:1;">
+                До
+                <input type="number" id="cardioBefore" class="input-number" min="0" />
+              </label>
+              <label class="field" style="flex:1;">
+                После
+                <input type="number" id="cardioAfter" class="input-number" min="0" />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="exercisesList"></div>
+
+        <div class="card actions-card">
+          <button type="button" class="btn-primary" id="finishWorkoutBtn">Завершить тренировку</button>
+          <button type="button" class="btn-secondary" id="clearTodayBtn">Сбросить текущую</button>
+        </div>
+      </section>
+
+      <!-- История -->
+      <section id="historyScreen" class="screen">
+        <h2 class="screen-title">История тренировок</h2>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- Настройки -->
+      <section id="settingsScreen" class="screen">
+        <h2 class="screen-title">Настройки</h2>
+
+        <div class="card">
+          <div class="section-title">Общие</div>
+          <label class="checkbox-row">
+            <input type="checkbox" id="settingsShowRir" checked />
+            <span>Показывать поле RIR</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="settingsShowCardio" checked />
+            <span>Показывать блок кардио</span>
+          </label>
+          <button type="button" class="btn-secondary danger" id="resetDataBtn">
+            Сбросить все тренировки
+          </button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Шаблоны тренировок</div>
+          <label class="textarea-label">
+            Тренировка A (по одному упражнению в строке)
+            <textarea id="templateA" class="textarea" rows="4"></textarea>
+          </label>
+          <label class="textarea-label">
+            Тренировка B
+            <textarea id="templateB" class="textarea" rows="4"></textarea>
+          </label>
+          <label class="textarea-label">
+            Тренировка C
+            <textarea id="templateC" class="textarea" rows="4"></textarea>
+          </label>
+          <button type="button" class="btn-primary" id="saveTemplatesBtn">Сохранить шаблоны</button>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Резервная копия тренировок</div>
+          <p class="muted small">
+            Нажми «Экспорт», чтобы получить JSON, и «Импорт», чтобы загрузить его обратно.
+          </p>
+          <textarea id="backupArea" class="textarea" rows="4"
+            placeholder="Здесь будет JSON для экспорта/импорта..."></textarea>
+          <div class="btn-row">
+            <button type="button" class="btn-secondary" id="exportBtn">Экспорт</button>
+            <button type="button" class="btn-secondary" id="importBtn">Импорт</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button type="button" data-screen="todayScreen" class="active">Сегодня</button>
+      <button type="button" data-screen="historyScreen">История</button>
+      <button type="button" data-screen="settingsScreen">Настройки</button>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY_TRAININGS = 'gymFullbodyTrainings_v1';
+      const STORAGE_KEY_SETTINGS = 'gymFullbodySettings_v1';
+      const STORAGE_KEY_TEMPLATES = 'gymFullbodyTemplates_v1';
+
+      const defaultTemplates = {
+        A: [
+          'Жим лёжа',
+          'Тяга в наклоне',
+          'Жим платформы ногами',
+          'Подтягивания',
+          'Подъем на бицепс стоя',
+          'Пресс'
+        ],
+        B: [
+          'Жим лёжа',
+          'Тяга нижнего блока сидя',
+          'Жим платформы ногами',
+          'Жим гантелей сидя',
+          'Молотковые сгибания',
+          'Планка'
+        ],
+        C: [
+          'Подтягивания',
+          'Жим лёжа',
+          'Тяга одной рукой',
+          'Жим платформы ногами',
+          'Подъём гантелей в стороны',
+          'Пресс'
+        ]
+      };
+
+      let trainings = [];
+      let settings = {
+        showRIR: true,
+        showCardio: true
+      };
+      let templates = {};
+      let currentWorkoutType = 'A';
+      let currentStartTime = null;
+
+      function loadSettings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_SETTINGS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            settings = Object.assign(settings, parsed || {});
+          }
+        } catch (e) {
+          console.error('Ошибка загрузки настроек', e);
+        }
+      }
+
+      function saveSettings() {
+        try {
+          localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify(settings));
+        } catch (e) {
+          console.error('Ошибка сохранения настроек', e);
+        }
+      }
+
+      function loadTemplates() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_TEMPLATES);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            templates = {
+              A: parsed.A && parsed.A.length ? parsed.A : defaultTemplates.A.slice(),
+              B: parsed.B && parsed.B.length ? parsed.B : defaultTemplates.B.slice(),
+              C: parsed.C && parsed.C.length ? parsed.C : defaultTemplates.C.slice()
+            };
+          } else {
+            templates = {
+              A: defaultTemplates.A.slice(),
+              B: defaultTemplates.B.slice(),
+              C: defaultTemplates.C.slice()
+            };
+          }
+        } catch (e) {
+          console.error('Ошибка загрузки шаблонов', e);
+          templates = {
+            A: defaultTemplates.A.slice(),
+            B: defaultTemplates.B.slice(),
+            C: defaultTemplates.C.slice()
+          };
+        }
+      }
+
+      function loadTrainings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_TRAININGS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            trainings = Array.isArray(parsed) ? parsed : [];
+          } else {
+            trainings = [];
+          }
+        } catch (e) {
+          console.error('Ошибка загрузки тренировок', e);
+          trainings = [];
+        }
+      }
+
+      function saveTrainings() {
+        try {
+          localStorage.setItem(STORAGE_KEY_TRAININGS, JSON.stringify(trainings));
+        } catch (e) {
+          console.error('Ошибка сохранения тренировок', e);
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById('toast');
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.add('visible');
+        clearTimeout(showToast._timeout);
+        showToast._timeout = setTimeout(function () {
+          toast.classList.remove('visible');
+        }, 2000);
+      }
+
+      function applySettingsToUI() {
+        const app = document.querySelector('.app');
+        if (!app) return;
+        if (settings.showRIR) {
+          app.classList.remove('hide-rir');
+        } else {
+          app.classList.add('hide-rir');
+        }
+        if (settings.showCardio) {
+          app.classList.remove('hide-cardio');
+        } else {
+          app.classList.add('hide-cardio');
+        }
+      }
+
+      function getLastExerciseData(name) {
+        if (!trainings.length) return null;
+        for (let i = 0; i < trainings.length; i++) {
+          const t = trainings[i];
+          if (!t.exercises) continue;
+          const ex = t.exercises.find(function (e) {
+            return e.name === name;
+          });
+          if (ex && ex.sets && ex.sets.length) {
+            const sets = ex.sets;
+            const summary = sets
+              .map(function (s) {
+                const w = s.weight;
+                const r = s.reps;
+                if (w != null && r != null) return w + '×' + r;
+                if (r != null) return r + ' повт.';
+                if (w != null) return w + ' кг';
+                return '';
+              })
+              .filter(Boolean)
+              .join(', ');
+            const lastSet = sets[sets.length - 1];
+            return { summary: summary, lastSet: lastSet };
+          }
+        }
+        return null;
+      }
+
+      function createSetRow(index) {
+        const row = document.createElement('div');
+        row.className = 'set-row';
+
+        const idxSpan = document.createElement('span');
+        idxSpan.className = 'set-index';
+        idxSpan.textContent = index;
+        row.appendChild(idxSpan);
+
+        const weightWrap = document.createElement('label');
+        weightWrap.className = 'field';
+        weightWrap.textContent = 'Вес';
+        const weightInput = document.createElement('input');
+        weightInput.type = 'number';
+        weightInput.inputMode = 'decimal';
+        weightInput.min = '0';
+        weightInput.className = 'input-number input-weight';
+        weightWrap.appendChild(weightInput);
+        row.appendChild(weightWrap);
+
+        const repsWrap = document.createElement('label');
+        repsWrap.className = 'field';
+        repsWrap.textContent = 'Повт.';
+        const repsInput = document.createElement('input');
+        repsInput.type = 'number';
+        repsInput.min = '0';
+        repsInput.className = 'input-number input-reps';
+        repsWrap.appendChild(repsInput);
+        row.appendChild(repsWrap);
+
+        const rirWrap = document.createElement('label');
+        rirWrap.className = 'field rir-field';
+        rirWrap.textContent = 'RIR';
+        const rirInput = document.createElement('input');
+        rirInput.type = 'number';
+        rirInput.min = '0';
+        rirInput.max = '5';
+        rirInput.className = 'input-number input-rir';
+        rirWrap.appendChild(rirInput);
+        row.appendChild(rirWrap);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-icon btn-remove-set';
+        removeBtn.textContent = '×';
+        row.appendChild(removeBtn);
+
+        return row;
+      }
+
+      function updateSetIndices(container) {
+        const rows = container.querySelectorAll('.set-row');
+        rows.forEach(function (row, idx) {
+          const span = row.querySelector('.set-index');
+          if (span) span.textContent = idx + 1;
+        });
+      }
+
+      function addSetRow(card, copyLast) {
+        const container = card.querySelector('.sets-container');
+        if (!container) return;
+        const rows = container.querySelectorAll('.set-row');
+        const newIndex = rows.length + 1;
+        const row = createSetRow(newIndex);
+
+        if (copyLast && rows.length > 0) {
+          const lastRow = rows[rows.length - 1];
+          const lastWEl = lastRow.querySelector('.input-weight');
+          const lastREl = lastRow.querySelector('.input-reps');
+          const lastRirEl = lastRow.querySelector('.input-rir');
+          const wVal = lastWEl && lastWEl.value;
+          const rVal = lastREl && lastREl.value;
+          const rirVal = lastRirEl && lastRirEl.value;
+          if (wVal) row.querySelector('.input-weight').value = wVal;
+          if (rVal) row.querySelector('.input-reps').value = rVal;
+          if (rirVal) row.querySelector('.input-rir').value = rirVal;
+        }
+
+        container.appendChild(row);
+      }
+
+      function createExerciseCard(name) {
+        const card = document.createElement('div');
+        card.className = 'card exercise-card';
+        card.dataset.exerciseName = name;
+
+        const header = document.createElement('div');
+        header.className = 'exercise-header';
+
+        const title = document.createElement('div');
+        title.className = 'exercise-name';
+        title.textContent = name;
+
+        const last = document.createElement('div');
+        last.className = 'exercise-last';
+        const info = getLastExerciseData(name);
+        if (info) {
+          last.textContent = 'Прошлый раз: ' + (info.summary || '—');
+        } else {
+          last.textContent = 'Прошлый раз: —';
+        }
+
+        header.appendChild(title);
+        header.appendChild(last);
+
+        const setsContainer = document.createElement('div');
+        setsContainer.className = 'sets-container';
+
+        const firstRow = createSetRow(1);
+        if (info && info.lastSet && info.lastSet.weight != null) {
+          const w = info.lastSet.weight;
+          if (w !== '') {
+            const wInput = firstRow.querySelector('.input-weight');
+            if (wInput) wInput.value = w;
+          }
+        }
+        setsContainer.appendChild(firstRow);
+
+        const footer = document.createElement('div');
+        footer.className = 'exercise-footer';
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'btn-secondary btn-add-set';
+        addBtn.textContent = '+ Подход';
+        footer.appendChild(addBtn);
+
+        card.appendChild(header);
+        card.appendChild(setsContainer);
+        card.appendChild(footer);
+
+        return card;
+      }
+
+      function startNewWorkoutSession() {
+        currentStartTime = new Date();
+        const cardioBeforeInput = document.getElementById('cardioBefore');
+        const cardioAfterInput = document.getElementById('cardioAfter');
+        if (cardioBeforeInput) cardioBeforeInput.value = '';
+        if (cardioAfterInput) cardioAfterInput.value = '';
+
+        const list = document.getElementById('exercisesList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const exNames = templates[currentWorkoutType] || [];
+        exNames.forEach(function (name) {
+          const card = createExerciseCard(name);
+          list.appendChild(card);
+        });
+      }
+
+      function finishWorkout() {
+        const exercisesList = document.getElementById('exercisesList');
+        if (!exercisesList) return;
+
+        const cards = exercisesList.querySelectorAll('.exercise-card');
+        const workoutExercises = [];
+
+        cards.forEach(function (card) {
+          const name =
+            card.dataset.exerciseName ||
+            (card.querySelector('.exercise-name')
+              ? card.querySelector('.exercise-name').textContent.trim()
+              : '');
+
+          const sets = [];
+          const rows = card.querySelectorAll('.set-row');
+          rows.forEach(function (row) {
+            const wEl = row.querySelector('.input-weight');
+            const rEl = row.querySelector('.input-reps');
+            const rirEl = row.querySelector('.input-rir');
+
+            const wVal = wEl ? wEl.value.trim() : '';
+            const rVal = rEl ? rEl.value.trim() : '';
+            const rirVal = rirEl ? rirEl.value.trim() : '';
+
+            if (wVal === '' && rVal === '') return;
+
+            sets.push({
+              weight: wVal === '' ? null : Number(wVal),
+              reps: rVal === '' ? null : Number(rVal),
+              rir: rirVal === '' ? null : Number(rirVal)
+            });
+          });
+
+          if (name && sets.length > 0) {
+            workoutExercises.push({
+              name: name,
+              sets: sets
+            });
+          }
+        });
+
+        if (!workoutExercises.length) {
+          alert('Добавь хотя бы один подход, прежде чем сохранять тренировку.');
+          return;
+        }
+
+        const cardioBeforeInput = document.getElementById('cardioBefore');
+        const cardioAfterInput = document.getElementById('cardioAfter');
+
+        const cardioBeforeVal = cardioBeforeInput ? cardioBeforeInput.value.trim() : '';
+        const cardioAfterVal = cardioAfterInput ? cardioAfterInput.value.trim() : '';
+
+        const now = new Date();
+        const start = currentStartTime || now;
+        const durationMinutes = Math.max(1, Math.round((now - start) / 60000));
+
+        const entry = {
+          id: Date.now(),
+          date: now.toISOString(),
+          type: currentWorkoutType,
+          cardioBefore: cardioBeforeVal === '' ? 0 : Number(cardioBeforeVal),
+          cardioAfter: cardioAfterVal === '' ? 0 : Number(cardioAfterVal),
+          durationMinutes: durationMinutes,
+          exercises: workoutExercises
+        };
+
+        trainings.unshift(entry);
+        saveTrainings();
+        renderHistory();
+        showToast('Тренировка сохранена');
+        startNewWorkoutSession();
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyList');
+        if (!container) return;
+        container.innerHTML = '';
+
+        if (!trainings.length) {
+          const p = document.createElement('p');
+          p.className = 'muted';
+          p.textContent = 'Пока нет сохранённых тренировок.';
+          container.appendChild(p);
+          return;
+        }
+
+        trainings.forEach(function (entry) {
+          const card = document.createElement('div');
+          card.className = 'card history-card';
+
+          const header = document.createElement('div');
+          header.className = 'history-header';
+
+          const dateObj = new Date(entry.date);
+          const dateStr = dateObj.toLocaleDateString('ru-RU', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric'
+          });
+          const timeStr = dateObj.toLocaleTimeString('ru-RU', {
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+
+          const title = document.createElement('div');
+          title.className = 'history-title';
+          title.textContent = dateStr + ' · ' + timeStr + ' · Тренировка ' + entry.type;
+
+          const meta = document.createElement('div');
+          meta.className = 'history-meta';
+
+          const exCount = entry.exercises ? entry.exercises.length : 0;
+          let setsCount = 0;
+          if (entry.exercises) {
+            entry.exercises.forEach(function (ex) {
+              if (ex.sets) setsCount += ex.sets.length;
+            });
+          }
+
+          const parts = [];
+          parts.push(entry.durationMinutes + ' мин');
+          parts.push(exCount + ' упр.');
+          parts.push(setsCount + ' подходов');
+
+          if (entry.cardioBefore || entry.cardioAfter) {
+            const cardioParts = [];
+            if (entry.cardioBefore) cardioParts.push('до: ' + entry.cardioBefore + ' мин');
+            if (entry.cardioAfter) cardioParts.push('после: ' + entry.cardioAfter + ' мин');
+            parts.push('кардио (' + cardioParts.join(', ') + ')');
+          }
+
+          meta.textContent = parts.join(' · ');
+
+          header.appendChild(title);
+          header.appendChild(meta);
+
+          const body = document.createElement('div');
+          body.className = 'history-body';
+
+          (entry.exercises || []).forEach(function (ex) {
+            const exDiv = document.createElement('div');
+            exDiv.className = 'history-exercise';
+
+            const exName = document.createElement('div');
+            exName.className = 'history-ex-name';
+            exName.textContent = ex.name;
+
+            const exSets = document.createElement('div');
+            exSets.className = 'history-ex-sets';
+            if (ex.sets && ex.sets.length) {
+              const setTexts = ex.sets
+                .map(function (s) {
+                  const w = s.weight;
+                  const r = s.reps;
+                  if (w != null && r != null) return w + '×' + r;
+                  if (r != null) return r + ' повт.';
+                  if (w != null) return w + ' кг';
+                  return '';
+                })
+                .filter(Boolean);
+              exSets.textContent = setTexts.join(', ');
+            } else {
+              exSets.textContent = '—';
+            }
+
+            exDiv.appendChild(exName);
+            exDiv.appendChild(exSets);
+            body.appendChild(exDiv);
+          });
+
+          card.appendChild(header);
+          card.appendChild(body);
+          container.appendChild(card);
+        });
+      }
+
+      function saveTemplatesFromUI() {
+        const aText = document.getElementById('templateA').value || '';
+        const bText = document.getElementById('templateB').value || '';
+        const cText = document.getElementById('templateC').value || '';
+
+        templates.A = aText
+          .split('\n')
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+        templates.B = bText
+          .split('\n')
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+        templates.C = cText
+          .split('\n')
+          .map(function (s) {
+            return s.trim();
+          })
+          .filter(Boolean);
+
+        try {
+          localStorage.setItem(STORAGE_KEY_TEMPLATES, JSON.stringify(templates));
+        } catch (e) {
+          console.error('Ошибка сохранения шаблонов', e);
+        }
+
+        showToast('Шаблоны сохранены. Пересоздай тренировку для обновления.');
+      }
+
+      function initUI() {
+        // Навигация
+        const navButtons = document.querySelectorAll('.bottom-nav button');
+        navButtons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const targetId = btn.getAttribute('data-screen');
+            document.querySelectorAll('.screen').forEach(function (sec) {
+              sec.classList.toggle('active', sec.id === targetId);
+            });
+            navButtons.forEach(function (b) {
+              b.classList.toggle('active', b === btn);
+            });
+          });
+        });
+
+        // Тип тренировки (A/B/C)
+        const segmented = document.getElementById('workoutTypeSegmented');
+        if (segmented) {
+          const labels = segmented.querySelectorAll('label');
+          const radios = segmented.querySelectorAll('input[name="workoutType"]');
+
+          function updateSegmentedActive() {
+            labels.forEach(function (label) {
+              const input = label.querySelector('input');
+              if (input && input.checked) {
+                label.classList.add('active');
+                currentWorkoutType = input.value;
+              } else {
+                label.classList.remove('active');
+              }
+            });
+            startNewWorkoutSession();
+          }
+
+          radios.forEach(function (radio) {
+            radio.addEventListener('change', updateSegmentedActive);
+          });
+
+          updateSegmentedActive();
+        }
+
+        // Кнопки "Завершить" и "Сбросить текущую"
+        const finishBtn = document.getElementById('finishWorkoutBtn');
+        if (finishBtn) {
+          finishBtn.addEventListener('click', finishWorkout);
+        }
+        const clearBtn = document.getElementById('clearTodayBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', function () {
+            startNewWorkoutSession();
+            showToast('Текущая тренировка сброшена');
+          });
+        }
+
+        // Делегирование событий в блоке "Сегодня" (добавление/удаление подхода)
+        const todayScreen = document.getElementById('todayScreen');
+        if (todayScreen) {
+          todayScreen.addEventListener('click', function (e) {
+            const target = e.target;
+            if (target.classList.contains('btn-add-set')) {
+              const card = target.closest('.exercise-card');
+              if (card) addSetRow(card, true);
+            } else if (target.classList.contains('btn-remove-set')) {
+              const row = target.closest('.set-row');
+              if (row) {
+                const container = row.parentElement;
+                row.remove();
+                updateSetIndices(container);
+              }
+            }
+          });
+        }
+
+        // Настройки
+        const showRirCheckbox = document.getElementById('settingsShowRir');
+        const showCardioCheckbox = document.getElementById('settingsShowCardio');
+        if (showRirCheckbox) {
+          showRirCheckbox.checked = settings.showRIR;
+          showRirCheckbox.addEventListener('change', function () {
+            settings.showRIR = showRirCheckbox.checked;
+            saveSettings();
+            applySettingsToUI();
+          });
+        }
+        if (showCardioCheckbox) {
+          showCardioCheckbox.checked = settings.showCardio;
+          showCardioCheckbox.addEventListener('change', function () {
+            settings.showCardio = showCardioCheckbox.checked;
+            saveSettings();
+            applySettingsToUI();
+          });
+        }
+
+        // Шаблоны в настройках
+        const templateA = document.getElementById('templateA');
+        const templateB = document.getElementById('templateB');
+        const templateC = document.getElementById('templateC');
+        if (templateA) templateA.value = (templates.A || []).join('\n');
+        if (templateB) templateB.value = (templates.B || []).join('\n');
+        if (templateC) templateC.value = (templates.C || []).join('\n');
+
+        const saveTemplatesBtn = document.getElementById('saveTemplatesBtn');
+        if (saveTemplatesBtn) {
+          saveTemplatesBtn.addEventListener('click', saveTemplatesFromUI);
+        }
+
+        // Сброс тренировок
+        const resetDataBtn = document.getElementById('resetDataBtn');
+        if (resetDataBtn) {
+          resetDataBtn.addEventListener('click', function () {
+            if (confirm('Удалить все сохранённые тренировки?')) {
+              trainings = [];
+              saveTrainings();
+              renderHistory();
+              showToast('Тренировки удалены');
+            }
+          });
+        }
+
+        // Экспорт / импорт
+        const exportBtn = document.getElementById('exportBtn');
+        const importBtn = document.getElementById('importBtn');
+        const backupArea = document.getElementById('backupArea');
+
+        if (exportBtn && backupArea) {
+          exportBtn.addEventListener('click', function () {
+            backupArea.value = JSON.stringify(trainings, null, 2);
+            backupArea.focus();
+            backupArea.select();
+            showToast('Данные выгружены в поле ниже');
+          });
+        }
+
+        if (importBtn && backupArea) {
+          importBtn.addEventListener('click', function () {
+            const text = backupArea.value.trim();
+            if (!text) {
+              alert('Вставь сюда JSON перед импортом.');
+              return;
+            }
+            try {
+              const parsed = JSON.parse(text);
+              if (!Array.isArray(parsed)) {
+                alert('Ожидался массив тренировок.');
+                return;
+              }
+              if (!confirm('Заменить текущие тренировки на импортируемые?')) return;
+              trainings = parsed;
+              saveTrainings();
+              renderHistory();
+              showToast('Импорт завершён');
+            } catch (err) {
+              alert('Ошибка при разборе JSON: ' + err.message);
+            }
+          });
+        }
+
+        applySettingsToUI();
+        renderHistory();
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        loadSettings();
+        loadTemplates();
+        loadTrainings();
+        initUI();
+      });
+    })();
+  </script>
+</body>
+
+</html>
